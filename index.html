@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Altura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script>
+  window.addEventListener('error', function(e){
+    var root = document.getElementById('root');
+    if(root && !root.hasChildNodes()){
+      root.innerHTML = '<div style="color:#fff;font-family:sans-serif;padding:40px;max-width:400px;">Something failed to load: '+ (e.message||'unknown error') +'. Try opening this file directly in Chrome or Firefox with an internet connection (it loads React from a CDN).</div>';
+    }
+  });
+</script>
+
+<style>
+  :root{
+    --bg:#F3F4F7;
+    --surface:#FFFFFF;
+    --surface2:#F1F2F5;
+    --border:#E6E8EC;
+    --primary:#E40000;
+    --primary-dark:#A30000;
+    --primary-light:#FF4B42;
+    --gold:#F5A623;
+    --gold-dark:#C9891A;
+    --success:#1AAE4C;
+    --danger:#E23744;
+    --text:#161616;
+    --text-dim:#6B6F76;
+    --text-faint:#9DA1A8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:#05060C;}
+  body{
+    font-family:'Inter',sans-serif;
+    color:var(--text);
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    min-height:100vh;
+    padding:28px 12px;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  button{font-family:inherit;}
+  ::-webkit-scrollbar{display:none;}
+  *{scrollbar-width:none;}
+
+  .phone{
+    width:390px;
+    max-width:100%;
+    height:820px;
+    background:var(--bg);
+    border-radius:44px;
+    border:10px solid #0A0C16;
+    box-shadow:0 40px 90px -30px rgba(228,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.03);
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .notch{
+    position:absolute;
+    top:0; left:50%; transform:translateX(-50%);
+    width:120px; height:22px;
+    background:#0A0C16;
+    border-radius:0 0 16px 16px;
+    z-index:50;
+  }
+  .statusbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 26px 4px;
+    font-size:13px; font-weight:600; color:var(--text);
+    flex-shrink:0;
+  }
+  .screen{
+    flex:1;
+    overflow-y:auto;
+    padding:6px 18px 100px;
+    position:relative;
+  }
+  .header-row{
+    display:flex; justify-content:space-between; align-items:center;
+    margin:10px 0 18px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:8px;
+  }
+  .brand-mark{
+    width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;
+    font-family:'Space Grotesk';font-weight:700;font-size:15px;
+    box-shadow:0 4px 14px -2px rgba(228,0,0,0.5);
+  }
+  .brand-name{font-family:'Space Grotesk';font-weight:600;font-size:16px;letter-spacing:0.2px;}
+  .icon-btn{
+    width:36px;height:36px;border-radius:11px;
+    background:var(--surface);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--text-dim); cursor:pointer;
+  }
+
+  /* Cards */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:18px;
+    margin-bottom:14px;
+  }
+  .account-card{
+    background:linear-gradient(160deg,#FF3B30 0%, #97000A 100%);
+    position:relative;
+    overflow:hidden;
+    color:#fff;
+  }
+  .account-card::after{
+    content:'';
+    position:absolute; top:-40%; right:-20%;
+    width:200px;height:200px;
+    background:radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%);
+  }
+  .account-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .account-number{font-family:'Space Grotesk';font-size:19px;font-weight:600;letter-spacing:0.5px;color:#fff;}
+  .plan-pill{
+    font-size:11px; font-weight:600; color:var(--gold);
+    background:rgba(240,180,41,0.12);
+    border:1px solid rgba(240,180,41,0.3);
+    padding:4px 10px; border-radius:20px;
+    margin-top:6px; display:inline-block;
+  }
+  .usage-row{display:flex; gap:14px; margin-top:18px;}
+  .usage-item{flex:1;}
+  .usage-label{font-size:11px;color:rgba(255,255,255,0.75);display:flex;justify-content:space-between;margin-bottom:6px;}
+  .usage-bar{height:5px;border-radius:4px;background:rgba(255,255,255,0.08);overflow:hidden;}
+  .usage-fill{height:100%;border-radius:4px;}
+
+  .points-card{
+    background:linear-gradient(135deg,#FFC93C 0%, #E48900 100%);
+    border:none;
+    position:relative;
+    overflow:hidden;
+    color:#2B1500;
+  }
+  .points-card::before{
+    content:'';
+    position:absolute; bottom:-60px; left:-30px;
+    width:180px;height:180px;border-radius:50%;
+    background:rgba(255,255,255,0.15);
+  }
+  .points-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1;}
+  .points-label{font-size:12px;color:rgba(43,21,0,0.65);font-weight:500;}
+  .points-value{font-family:'Space Grotesk';font-size:34px;font-weight:700;margin-top:2px;color:#2B1500;}
+  .points-progress-track{
+    height:7px;border-radius:6px;background:rgba(43,21,0,0.15);
+    margin:16px 0 8px; overflow:hidden; position:relative;z-index:1;
+  }
+  .points-progress-fill{
+    height:100%;border-radius:6px;
+    background:var(--primary);
+    transition:width 0.6s cubic-bezier(.4,1.4,.6,1);
+  }
+  .points-sub{font-size:12px;color:rgba(43,21,0,0.75);position:relative;z-index:1;}
+  .redeem-btn{
+    margin-top:14px; width:100%;
+    background:var(--primary);
+    color:#fff; border:none; border-radius:13px;
+    padding:11px; font-weight:700; font-size:14px;
+    cursor:pointer; position:relative; z-index:1;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+
+  .perks-row{display:flex;gap:10px;margin-bottom:14px;}
+  .perk-chip{
+    flex:1; background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:11px 12px;
+    display:flex; align-items:center; gap:9px;
+  }
+  .perk-icon{
+    width:30px;height:30px;border-radius:9px;
+    background:rgba(52,211,153,0.12); color:var(--success);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .perk-text{font-size:11.5px; color:var(--text-dim); line-height:1.3;}
+  .perk-text b{color:var(--text); display:block; font-size:12.5px;}
+
+  .section-title{
+    font-size:13px; font-weight:600; color:var(--text-dim);
+    text-transform:uppercase; letter-spacing:0.6px;
+    margin:20px 0 10px;
+  }
+
+  .quick-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:6px;}
+  .quick-item{
+    display:flex;flex-direction:column;align-items:center;gap:7px;
+    cursor:pointer; background:none; border:none; color:var(--text);
+  }
+  .quick-icon{
+    width:52px;height:52px;border-radius:16px;
+    background:var(--surface); border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--primary-light);
+    transition:transform 0.15s ease, border-color 0.15s ease;
+  }
+  .quick-item:active .quick-icon{transform:scale(0.92); border-color:var(--primary);}
+  .quick-label{font-size:10.5px; color:var(--text-dim); text-align:center; line-height:1.2;}
+
+  .household-card{display:flex; flex-direction:column; gap:11px;}
+  .household-head{display:flex; justify-content:space-between; align-items:center;}
+  .household-title{font-size:14px; font-weight:600;}
+  .household-sub{font-size:11px; color:var(--text-dim);}
+  .member-row{display:flex; align-items:center; gap:10px;}
+  .member-avatar{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--surface2); border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--primary-light); font-size:12px; font-weight:700;
+  }
+  .member-info{flex:1;}
+  .member-name{font-size:12.5px; font-weight:600;}
+  .member-type{font-size:10.5px; color:var(--text-dim);}
+  .member-tag{
+    font-size:9.5px; font-weight:600; color:var(--text-dim);
+    background:var(--surface2); padding:3px 8px; border-radius:20px;
+  }
+
+  .reco-scroll{display:flex; gap:12px; overflow-x:auto; padding-bottom:6px; margin:0 -18px; padding-left:18px; padding-right:18px;}
+  .reco-card{
+    min-width:210px; background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:14px; flex-shrink:0;
+  }
+  .reco-tag{font-size:10px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:0.4px;}
+  .reco-title{font-size:13.5px; font-weight:600; margin:5px 0 4px;}
+  .reco-desc{font-size:11px; color:var(--text-dim); line-height:1.4;}
+  .reco-progress-track{height:4px;background:rgba(255,255,255,0.08);border-radius:4px;margin-top:10px;overflow:hidden;}
+  .reco-progress-fill{height:100%;background:var(--gold);border-radius:4px;}
+
+  /* Bottom nav */
+  .bottom-nav{
+    position:absolute; bottom:0; left:0; right:0;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+    display:flex; padding:10px 8px 20px;
+    z-index:40;
+  }
+  .nav-item{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    background:none; border:none; color:var(--text-faint); cursor:pointer;
+    padding:4px;
+  }
+  .nav-item.active{color:var(--primary);}
+  .nav-label{font-size:10px; font-weight:600;}
+
+  /* Rewards screen */
+  .stage-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:20px 16px 14px; margin-bottom:18px;
+  }
+  .ascent{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    height:90px; position:relative; margin:6px 4px 2px;
+  }
+  .ascent-line{
+    position:absolute; left:14px; right:14px; bottom:13px; height:3px;
+    background:var(--border); border-radius:3px; z-index:0;
+  }
+  .ascent-line-fill{
+    position:absolute; left:14px; bottom:13px; height:3px;
+    background:linear-gradient(90deg,var(--primary),var(--gold)); border-radius:3px; z-index:1;
+    transition:width 0.8s ease;
+  }
+  .peak-col{display:flex;flex-direction:column;align-items:center;gap:6px; z-index:2; width:44px;}
+  .peak-tri{
+    width:0;height:0;
+    border-left:11px solid transparent;
+    border-right:11px solid transparent;
+    transition:all 0.3s ease;
+  }
+  .peak-name{font-size:8.5px; color:var(--text-faint); text-align:center; font-weight:600; line-height:1.15; margin-top:2px;}
+  .peak-name.unlocked{color:var(--text-dim);}
+  .peak-name.current{color:var(--gold);}
+  .peak-dot{width:9px;height:9px;border-radius:50%; background:var(--surface2); border:2px solid var(--border);}
+  .peak-dot.unlocked{background:var(--gold); border-color:var(--gold); box-shadow:0 0 10px rgba(240,180,41,0.6);}
+
+  .catalog-item{
+    display:flex; align-items:center; gap:12px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:13px; margin-bottom:10px;
+  }
+  .catalog-icon{
+    width:44px;height:44px;border-radius:13px; flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .catalog-info{flex:1;}
+  .catalog-name{font-size:13px; font-weight:600;}
+  .catalog-cost{font-size:11px; color:var(--gold); font-weight:600; margin-top:2px;}
+  .catalog-btn{
+    font-size:11.5px; font-weight:700; padding:8px 14px; border-radius:10px;
+    border:none; cursor:pointer; white-space:nowrap;
+  }
+  .catalog-btn.enabled{background:var(--gold); color:#221802;}
+  .catalog-btn.disabled{background:var(--surface2); color:var(--text-faint);}
+  .catalog-btn.redeemed{background:rgba(52,211,153,0.15); color:var(--success);}
+
+  /* Bills screen */
+  .bill-hero{
+    background:var(--surface);
+    border:1px solid var(--border); border-radius:20px; padding:22px 18px; margin-bottom:16px; text-align:center;
+  }
+  .bill-amount{font-family:'Space Grotesk'; font-size:38px; font-weight:700; margin:6px 0 2px; color:var(--primary);}
+  .bill-due{font-size:12px; color:var(--text-dim);}
+  .bill-breakdown{margin-top:18px; text-align:left;}
+  .bill-row{display:flex; justify-content:space-between; font-size:12.5px; padding:8px 0; border-bottom:1px solid var(--border); color:var(--text-dim);}
+  .bill-row:last-child{border-bottom:none; color:var(--text); font-weight:600;}
+  .pay-btn{
+    width:100%; margin-top:16px; padding:13px; border-radius:14px; border:none;
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff;
+    font-weight:700; font-size:14px; cursor:pointer;
+  }
+  .pay-btn.paid{background:rgba(26,174,76,0.12); color:var(--success);}
+
+  /* Profile */
+  .profile-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin:14px 0 20px;}
+  .profile-avatar{
+    width:64px;height:64px;border-radius:50%;
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;
+    font-family:'Space Grotesk';font-weight:700; font-size:22px; margin-bottom:10px;
+  }
+  .settings-row{
+    display:flex; align-items:center; gap:12px;
+    padding:13px 4px; border-bottom:1px solid var(--border);
+  }
+  .settings-row:last-child{border-bottom:none;}
+  .settings-icon{width:32px;height:32px;border-radius:9px;background:var(--surface2); display:flex;align-items:center;justify-content:center; color:var(--text-dim);}
+  .settings-label{flex:1; font-size:13px; font-weight:500;}
+
+  /* Toast */
+  .toast{
+    position:absolute; bottom:96px; left:18px; right:18px;
+    background:#FFFFFF; border:1px solid var(--border);
+    border-radius:14px; padding:12px 14px;
+    display:flex; align-items:center; gap:10px;
+    box-shadow:0 12px 30px -8px rgba(0,0,0,0.18);
+    z-index:60;
+    animation:toastIn 0.25s ease;
+  }
+  @keyframes toastIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+  .toast-text{font-size:12.5px; font-weight:500;}
+
+  /* Modal */
+  .modal-backdrop{
+    position:absolute; inset:0; background:rgba(5,6,12,0.72);
+    display:flex; align-items:flex-end; z-index:70;
+    animation:fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;} to{opacity:1;}}
+  .modal-sheet{
+    width:100%; background:var(--surface); border-radius:24px 24px 0 0;
+    padding:20px 20px 30px; border:1px solid var(--border); border-bottom:none;
+    animation:sheetUp 0.28s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes sheetUp{from{transform:translateY(100%);} to{transform:translateY(0);}}
+  .sheet-handle{width:36px;height:4px;background:var(--border); border-radius:4px; margin:0 auto 16px;}
+  .amount-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px 0;}
+  .amount-chip{
+    padding:14px 0; text-align:center; border-radius:13px;
+    background:var(--surface2); border:1.5px solid var(--border);
+    font-family:'Space Grotesk'; font-weight:600; font-size:14px; cursor:pointer;
+  }
+  .amount-chip.selected{border-color:var(--primary); background:rgba(228,0,0,0.06); color:var(--primary-dark);}
+  .confirm-btn{
+    width:100%; padding:14px; border-radius:14px; border:none;
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff;
+    font-weight:700; font-size:14px; cursor:pointer; margin-top:6px;
+  }
+  .earn-preview{
+    display:flex; align-items:center; gap:6px; justify-content:center;
+    font-size:12px; color:var(--gold); margin-top:10px; font-weight:600;
+  }
+
+  /* Altura Fit */
+  .fit-header{ display:flex; align-items:center; gap:10px; margin:10px 0 4px; }
+  .back-btn{
+    width:34px;height:34px;border-radius:11px;
+    background:var(--surface);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--text); cursor:pointer; flex-shrink:0;
+  }
+  .fit-title{font-family:'Space Grotesk';font-weight:700;font-size:17px;}
+  .fit-sub{font-size:12px;color:var(--text-dim); margin:2px 0 18px; line-height:1.5;}
+
+  .fit-context{
+    display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;
+  }
+  .fit-context-chip{
+    display:flex; align-items:center; gap:6px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:100px; padding:6px 12px 6px 8px;
+    font-size:10.5px; color:var(--text-dim); font-weight:600;
+  }
+  .fit-context-chip .fcc-icon{
+    width:18px;height:18px;border-radius:50%;
+    background:rgba(228,0,0,0.08); color:var(--primary);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .fit-context-chip b{color:var(--text); font-weight:700;}
+
+  .fit-select-grid{ display:flex; flex-direction:column; gap:9px; margin-bottom:6px; }
+  .fit-option{
+    display:flex; align-items:center; gap:12px;
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:15px; padding:12px 14px; cursor:pointer;
+    transition:border-color 140ms ease, background 140ms ease;
+  }
+  .fit-option.selected{ border-color:var(--primary); background:rgba(228,0,0,0.04); }
+  .fit-option-icon{
+    width:38px;height:38px;border-radius:11px; flex-shrink:0;
+    background:var(--surface2); color:var(--primary-light);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .fit-option.selected .fit-option-icon{ background:var(--primary); color:#fff; }
+  .fit-option-info{flex:1;}
+  .fit-option-name{font-size:13px;font-weight:600;}
+  .fit-option-desc{font-size:10.5px;color:var(--text-dim); margin-top:1px;}
+  .fit-option-cost{font-size:11.5px; font-weight:700; color:var(--text-dim);}
+  .fit-option.selected .fit-option-cost{color:var(--primary-dark);}
+  .fit-checkbox{
+    width:20px;height:20px;border-radius:7px; flex-shrink:0;
+    border:1.5px solid var(--border); background:var(--surface);
+    display:flex;align-items:center;justify-content:center; color:#fff;
+  }
+  .fit-option.selected .fit-checkbox{ background:var(--primary); border-color:var(--primary); }
+
+  .fit-budget-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0 20px;}
+  .fit-budget-chip{
+    padding:12px 0; text-align:center; border-radius:12px;
+    background:var(--surface2); border:1.5px solid var(--border);
+    font-family:'Space Grotesk'; font-weight:600; font-size:13px; cursor:pointer;
+  }
+  .fit-budget-chip.selected{ border-color:var(--primary); background:rgba(228,0,0,0.06); color:var(--primary-dark); }
+
+  .fit-cta{
+    width:100%; padding:14px; border-radius:14px; border:none;
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff;
+    font-weight:700; font-size:14px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin-bottom:20px;
+  }
+  .fit-cta:disabled{ opacity:0.4; cursor:default; }
+
+  .fit-thinking{
+    display:flex; align-items:center; gap:10px;
+    background:var(--surface); border:1px solid var(--border); border-radius:15px;
+    padding:16px; margin-bottom:20px;
+  }
+  .fit-thinking-icon{
+    width:32px;height:32px;border-radius:10px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+    display:flex;align-items:center;justify-content:center; flex-shrink:0;
+    animation:fitSpin 1.1s linear infinite;
+  }
+  @keyframes fitSpin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  .fit-thinking-text{font-size:12.5px; color:var(--text-dim); font-weight:500;}
+  .fit-dots span{display:inline-block; width:5px;height:5px;border-radius:50%;background:var(--text-faint); margin-right:3px; animation:blink 1.2s infinite ease-in-out;}
+  .fit-dots span:nth-child(2){animation-delay:0.2s;}
+  .fit-dots span:nth-child(3){animation-delay:0.4s;}
+  @keyframes blink{0%,80%,100%{opacity:0.25;} 40%{opacity:1;}}
+
+  .fit-result{
+    background:var(--surface); border:1.5px solid var(--primary); border-radius:18px;
+    padding:18px; margin-bottom:16px; animation:fitPop 320ms cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes fitPop{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+  .fit-result-tag{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:10px; font-weight:700; color:var(--primary-dark);
+    background:rgba(228,0,0,0.08); padding:4px 10px; border-radius:100px;
+    text-transform:uppercase; letter-spacing:0.4px; margin-bottom:10px;
+  }
+  .fit-result-why{font-size:12.5px; color:var(--text); line-height:1.55; margin-bottom:14px;}
+  .fit-result-item{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 0; border-bottom:1px solid var(--border);
+  }
+  .fit-result-item:last-of-type{border-bottom:none;}
+  .fit-result-item-icon{
+    width:28px;height:28px;border-radius:9px; background:var(--surface2); color:var(--primary);
+    display:flex;align-items:center;justify-content:center; flex-shrink:0;
+  }
+  .fit-result-item-name{flex:1; font-size:12.5px; font-weight:600;}
+  .fit-result-item-cost{font-size:12px; color:var(--text-dim); font-weight:600;}
+  .fit-result-totals{ margin-top:12px; padding-top:12px; border-top:1.5px solid var(--border); }
+  .fit-total-row{display:flex; justify-content:space-between; font-size:12px; color:var(--text-dim); padding:3px 0;}
+  .fit-total-row.final{font-size:14px; font-weight:700; color:var(--text); padding-top:6px;}
+  .fit-total-row.final span:last-child{color:var(--primary-dark);}
+
+  .fit-exclude{
+    display:flex; gap:10px; align-items:flex-start;
+    background:var(--surface2); border:1px dashed var(--border); border-radius:13px;
+    padding:12px 13px; margin-top:4px; margin-bottom:16px;
+  }
+  .fit-exclude-icon{
+    width:24px;height:24px;border-radius:8px; background:var(--surface); border:1px solid var(--border);
+    color:var(--text-faint); display:flex;align-items:center;justify-content:center; flex-shrink:0; margin-top:1px;
+  }
+  .fit-exclude-text{font-size:11.5px; color:var(--text-dim); line-height:1.5;}
+  .fit-exclude-text b{color:var(--text);}
+
+  .fit-apply-btn{
+    width:100%; padding:13px; border-radius:13px; border:none;
+    background:var(--gold); color:#221802; font-weight:700; font-size:13.5px; cursor:pointer;
+  }
+
+  /* Celebration */
+  .celebration{
+    position:absolute; inset:0; z-index:80;
+    background:rgba(5,6,12,0.85);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:30px;
+    animation:fadeIn 0.25s ease;
+  }
+  .celebration-burst{
+    width:110px;height:110px;border-radius:50%;
+    background:radial-gradient(circle, rgba(240,180,41,0.35), transparent 70%);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:18px;
+    animation:pop 0.5s cubic-bezier(.3,1.6,.4,1);
+  }
+  @keyframes pop{0%{transform:scale(0.3); opacity:0;} 100%{transform:scale(1); opacity:1;}}
+  .celebration-title{font-family:'Space Grotesk'; font-size:22px; font-weight:700; margin-bottom:6px; color:#fff;}
+  .celebration-sub{font-size:13px; color:rgba(255,255,255,0.7); margin-bottom:22px; line-height:1.5;}
+  .celebration-btn{
+    padding:12px 28px; border-radius:13px; border:none;
+    background:var(--gold); color:#221802; font-weight:700; font-size:13.5px; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const {useState, useMemo} = React;
+
+/* ---------- Icons (inline, no deps) ---------- */
+const Icon = ({children, size=20}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
+);
+const HomeIcon = (p) => <Icon {...p}><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"/></Icon>;
+const GiftIcon = (p) => <Icon {...p}><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18"/><path d="M12 8v13"/><path d="M12 8c-1.5-4-6-4-6-1s3 1 6 1"/><path d="M12 8c1.5-4 6-4 6-1s-3 1-6 1"/></Icon>;
+const ReceiptIcon = (p) => <Icon {...p}><path d="M6 2h12v19l-3-2-3 2-3-2-3 2V2z"/><path d="M9 8h6M9 12h6"/></Icon>;
+const UserIcon = (p) => <Icon {...p}><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></Icon>;
+const PhoneIcon = (p) => <Icon {...p}><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></Icon>;
+const WifiIcon = (p) => <Icon {...p}><path d="M2 8.5a16 16 0 0120 0"/><path d="M5 12a11 11 0 0114 0"/><path d="M8.5 15.5a6 6 0 017 0"/><circle cx="12" cy="19" r="1"/></Icon>;
+const CardIcon = (p) => <Icon {...p}><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></Icon>;
+const RouterIcon = (p) => <Icon {...p}><rect x="3" y="10" width="18" height="8" rx="2"/><path d="M7 10V7a2 2 0 012-2h6a2 2 0 012 2v3"/><circle cx="7.5" cy="14" r="1"/><circle cx="11.5" cy="14" r="1"/></Icon>;
+const SparkleIcon = (p) => <Icon {...p}><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3z"/></Icon>;
+const CheckIcon = (p) => <Icon {...p}><path d="M20 6L9 17l-5-5"/></Icon>;
+const XIcon = (p) => <Icon {...p}><path d="M18 6L6 18M6 6l12 12"/></Icon>;
+const ChevronIcon = (p) => <Icon {...p}><path d="M9 6l6 6-6 6"/></Icon>;
+const UsersIcon = (p) => <Icon {...p}><circle cx="9" cy="8" r="3"/><path d="M2 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5"/><circle cx="18" cy="9" r="2.5"/><path d="M22 20c0-2.6-2-4.5-4.5-4.9"/></Icon>;
+const BellIcon = (p) => <Icon {...p}><path d="M6 8a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 004 0"/></Icon>;
+const LockIcon = (p) => <Icon {...p}><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></Icon>;
+const ShieldIcon = (p) => <Icon {...p}><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></Icon>;
+const InfoIcon = (p) => <Icon {...p}><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></Icon>;
+const LogoutIcon = (p) => <Icon {...p}><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></Icon>;
+const BackIcon = (p) => <Icon {...p}><path d="M15 6l-6 6 6 6"/></Icon>;
+
+/* ---------- Data ---------- */
+const STAGES = [
+  {name:"Basecamp", threshold:0},
+  {name:"Trailhead", threshold:800},
+  {name:"Ridge Camp", threshold:1500},
+  {name:"High Ridge", threshold:2000},
+  {name:"Summit", threshold:3000},
+];
+const MAX_THRESHOLD = STAGES[STAGES.length-1].threshold;
+
+const CATALOG = [
+  {id:"data5", name:"5GB Bonus Data", cost:800, icon:<WifiIcon size={20}/>, color:"#34D399"},
+  {id:"bill200", name:"₹200 Bill Discount", cost:1200, icon:<ReceiptIcon size={20}/>, color:"#F0B429"},
+  {id:"voucher", name:"₹100 Shopping Voucher", cost:1500, icon:<GiftIcon size={20}/>, color:"#2563EB"},
+  {id:"netflix", name:"Netflix Monthly Bundle", cost:2000, icon:<SparkleIcon size={20}/>, color:"#F87171"},
+  {id:"ott", name:"Premium OTT Bundle", cost:3000, icon:<SparkleIcon size={20}/>, color:"#F0B429"},
+];
+
+const RECHARGE_PRESETS = [199, 299, 499, 699, 999, 1499];
+
+const HOUSEHOLD = [
+  {label:"You", type:"Postpaid Mobile", tag:"Primary"},
+  {label:"Member 2", type:"Prepaid Mobile", tag:"Linked"},
+  {label:"Home", type:"Broadband + OTT", tag:"Linked"},
+];
+
+const FIT_ITEMS = [
+  {id:"broadband", name:"Broadband + OTT", desc:"Home WiFi + entertainment, one bill", cost:599, icon:<RouterIcon size={18}/>,
+    why:"fills the one gap your household doesn't have covered yet — connectivity at home, not just on your line"},
+  {id:"paybank", name:"Payments Bank", desc:"Savings + bill pay, linked to your number", cost:99, icon:<CardIcon size={18}/>,
+    why:"lowest-cost add in your list, and the same account type your household has already used before"},
+  {id:"familyline", name:"Add a family line", desc:"New prepaid connection, household-linked", cost:349, icon:<UsersIcon size={18}/>,
+    why:"brings a 3rd household member onto one shared record instead of a separate provider"},
+  {id:"ottboost", name:"Premium OTT Boost", desc:"Extra streaming platforms in your bundle", cost:249, icon:<SparkleIcon size={18}/>,
+    why:"nice-to-have on top of what you already stream — lowest priority if budget is tight"},
+];
+
+function currentStageIndex(points){
+  let idx = 0;
+  STAGES.forEach((s,i)=>{ if(points>=s.threshold) idx=i; });
+  return idx;
+}
+
+/* ---------- Small components ---------- */
+function StatusBar(){
+  return (
+    <div className="statusbar">
+      <span>9:41</span>
+      <span style={{display:'flex',gap:5,alignItems:'center'}}>
+        <span style={{fontSize:11}}>5G</span>
+        <span>●●●●</span>
+      </span>
+    </div>
+  );
+}
+
+function BrandHeader({onBell}){
+  return (
+    <div className="header-row">
+      <div className="brand">
+        <div className="brand-mark">A</div>
+        <div className="brand-name">Altura</div>
+      </div>
+      <div className="icon-btn" onClick={onBell}><BellIcon size={17}/></div>
+    </div>
+  );
+}
+
+function Toast({message, icon}){
+  if(!message) return null;
+  return (
+    <div className="toast">
+      <div style={{color:'var(--gold)', flexShrink:0}}>{icon}</div>
+      <div className="toast-text">{message}</div>
+    </div>
+  );
+}
+
+/* ---------- Screens ---------- */
+function HomeScreen({points, billOwed, openRecharge, goRewards, goBills, goProfile, goFit, nextStage}){
+  const stageIdx = currentStageIndex(points);
+  const next = STAGES[stageIdx+1];
+  const prev = STAGES[stageIdx];
+  const pct = next ? Math.min(100, ((points-prev.threshold)/(next.threshold-prev.threshold))*100) : 100;
+
+  return (
+    <div>
+      <div className="card account-card">
+        <div className="account-top">
+          <div>
+            <div className="account-number">+91 98•••• 4127</div>
+            <div className="plan-pill">Postpaid ₹899 Plan</div>
+          </div>
+          <div className="icon-btn" style={{background:'rgba(255,255,255,0.15)', color:'#fff', border:'1px solid rgba(255,255,255,0.25)'}}><PhoneIcon size={16}/></div>
+        </div>
+        <div className="usage-row">
+          <div className="usage-item">
+            <div className="usage-label"><span>Data</span><span>38/75 GB</span></div>
+            <div className="usage-bar"><div className="usage-fill" style={{width:'51%', background:'var(--primary)'}}/></div>
+          </div>
+          <div className="usage-item">
+            <div className="usage-label"><span>Calls</span><span>Unlimited</span></div>
+            <div className="usage-bar"><div className="usage-fill" style={{width:'100%', background:'var(--success)'}}/></div>
+          </div>
+          <div className="usage-item">
+            <div className="usage-label"><span>SMS</span><span>62/100</span></div>
+            <div className="usage-bar"><div className="usage-fill" style={{width:'62%', background:'var(--gold)'}}/></div>
+          </div>
+        </div>
+      </div>
+
+      <div className="card points-card">
+        <div className="points-top">
+          <div>
+            <div className="points-label">PulsePoints Balance</div>
+            <div className="points-value">{points.toLocaleString()}</div>
+          </div>
+          <SparkleIcon size={26}/>
+        </div>
+        <div className="points-progress-track">
+          <div className="points-progress-fill" style={{width: pct+'%'}}/>
+        </div>
+        <div className="points-sub">
+          {next ? `${next.threshold - points > 0 ? next.threshold-points : 0} pts to ${next.name} · unlocks Netflix bundle` : "You've reached Summit — top tier unlocked"}
+        </div>
+        <button className="redeem-btn" onClick={goRewards}><GiftIcon size={16}/> Redeem points</button>
+      </div>
+
+      <div className="perks-row">
+        <div className="perk-chip">
+          <div className="perk-icon"><CheckIcon size={15}/></div>
+          <div className="perk-text"><b>2 months free</b>postpaid unlocked</div>
+        </div>
+        <div className="perk-chip">
+          <div className="perk-icon"><CheckIcon size={15}/></div>
+          <div className="perk-text"><b>30% offset</b>applied to this bill</div>
+        </div>
+      </div>
+
+      <div className="section-title">Quick actions</div>
+      <div className="quick-grid">
+        <button className="quick-item" onClick={openRecharge}>
+          <div className="quick-icon"><PhoneIcon size={21}/></div>
+          <div className="quick-label">Recharge</div>
+        </button>
+        <button className="quick-item" onClick={goBills}>
+          <div className="quick-icon"><ReceiptIcon size={21}/></div>
+          <div className="quick-label">Pay Bill</div>
+        </button>
+        <button className="quick-item" onClick={goRewards}>
+          <div className="quick-icon"><GiftIcon size={21}/></div>
+          <div className="quick-label">Rewards</div>
+        </button>
+        <button className="quick-item">
+          <div className="quick-icon"><CardIcon size={21}/></div>
+          <div className="quick-label">Payments Bank</div>
+        </button>
+      </div>
+      <div className="quick-grid" style={{gridTemplateColumns:'1fr 1fr 1fr 1fr', marginTop:2}}>
+        <button className="quick-item">
+          <div className="quick-icon"><RouterIcon size={21}/></div>
+          <div className="quick-label">Broadband &amp; OTT</div>
+        </button>
+        <button className="quick-item" onClick={goProfile}>
+          <div className="quick-icon"><UsersIcon size={21}/></div>
+          <div className="quick-label">Household</div>
+        </button>
+        <button className="quick-item" onClick={goFit}>
+          <div className="quick-icon" style={{background:'linear-gradient(135deg,var(--gold),var(--gold-dark))', color:'#fff', border:'none'}}><SparkleIcon size={21}/></div>
+          <div className="quick-label">Altura Fit</div>
+        </button>
+        <div/>
+      </div>
+
+      <div className="section-title">Your household</div>
+      <div className="card household-card">
+        <div className="household-head">
+          <div className="household-title">3 connections</div>
+          <div className="household-sub">1 account</div>
+        </div>
+        {HOUSEHOLD.map((m,i)=>(
+          <div className="member-row" key={i}>
+            <div className="member-avatar">{m.label[0]}</div>
+            <div className="member-info">
+              <div className="member-name">{m.label}</div>
+              <div className="member-type">{m.type}</div>
+            </div>
+            <div className="member-tag">{m.tag}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="section-title">Recommended for you</div>
+      <div className="reco-scroll">
+        <div className="reco-card">
+          <div className="reco-tag">On track</div>
+          <div className="reco-title">Netflix Bundle at High Ridge</div>
+          <div className="reco-desc">{Math.max(0,2000-points)} pts left — one recharge could get you there.</div>
+          <div className="reco-progress-track"><div className="reco-progress-fill" style={{width: Math.min(100,(points/2000)*100)+'%'}}/></div>
+        </div>
+        <div className="reco-card">
+          <div className="reco-tag">Household</div>
+          <div className="reco-title">Add a 4th connection</div>
+          <div className="reco-desc">Bundle broadband with mobile lines to earn 15% faster.</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RewardsScreen({points, redeemed, onRedeem}){
+  const stageIdx = currentStageIndex(points);
+  const fillPct = Math.min(100, (points/MAX_THRESHOLD)*100);
+  const heights = [14, 26, 40, 56, 74];
+
+  return (
+    <div>
+      <div className="stage-card">
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:4}}>
+          <div style={{fontSize:14,fontWeight:600}}>Your ascent</div>
+          <div style={{fontSize:12,color:'var(--gold)',fontWeight:600}}>{points.toLocaleString()} pts</div>
+        </div>
+        <div style={{fontSize:11,color:'var(--text-dim)',marginBottom:10}}>Stage {stageIdx+1} of {STAGES.length} · {STAGES[stageIdx].name}</div>
+        <div className="ascent">
+          <div className="ascent-line"/>
+          <div className="ascent-line-fill" style={{width:`calc(${fillPct}% - 28px)`}}/>
+          {STAGES.map((s,i)=>{
+            const unlocked = points >= s.threshold;
+            const isCurrent = i===stageIdx;
+            return (
+              <div className="peak-col" key={s.name} style={{marginBottom: heights[i]-14}}>
+                <div
+                  className="peak-tri"
+                  style={{
+                    borderBottom: `${18+heights[i]*0.4}px solid ${unlocked ? 'var(--gold)' : '#E6E8EC'}`,
+                    filter: isCurrent ? 'drop-shadow(0 0 6px rgba(240,180,41,0.7))' : 'none'
+                  }}
+                />
+                <div className={`peak-dot ${unlocked?'unlocked':''}`}/>
+                <div className={`peak-name ${unlocked?'unlocked':''} ${isCurrent?'current':''}`}>{s.name}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="section-title">Redeem catalog</div>
+      {CATALOG.map(item=>{
+        const isRedeemed = redeemed.includes(item.id);
+        const canAfford = points >= item.cost;
+        return (
+          <div className="catalog-item" key={item.id}>
+            <div className="catalog-icon" style={{background:item.color+'22', color:item.color}}>{item.icon}</div>
+            <div className="catalog-info">
+              <div className="catalog-name">{item.name}</div>
+              <div className="catalog-cost">{item.cost.toLocaleString()} pts</div>
+            </div>
+            <button
+              className={`catalog-btn ${isRedeemed ? 'redeemed' : canAfford ? 'enabled' : 'disabled'}`}
+              onClick={()=>onRedeem(item)}
+              disabled={isRedeemed}
+            >
+              {isRedeemed ? 'Redeemed' : canAfford ? 'Redeem' : 'Locked'}
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function BillsScreen({billPaid, onPay}){
+  const original = 899;
+  const offset = Math.round(original*0.30);
+  const payable = original - offset;
+  return (
+    <div>
+      <div className="bill-hero">
+        <div style={{fontSize:12,color:'var(--text-dim)'}}>Amount payable</div>
+        <div className="bill-amount">₹{billPaid?0:payable}</div>
+        <div className="bill-due">{billPaid ? 'Paid · thanks!' : 'Due 28 Jul 2026'}</div>
+        <div className="bill-breakdown">
+          <div className="bill-row"><span>Plan charges</span><span>₹{original}</span></div>
+          <div className="bill-row"><span>PulsePoints offset (30%)</span><span style={{color:'var(--success)'}}>−₹{offset}</span></div>
+          <div className="bill-row"><span>Total {billPaid ? 'paid' : 'payable'}</span><span>₹{billPaid?0:payable}</span></div>
+        </div>
+        <button className={`pay-btn ${billPaid?'paid':''}`} onClick={onPay} disabled={billPaid}>
+          {billPaid ? '✓ Bill paid' : `Pay ₹${payable}`}
+        </button>
+      </div>
+
+      <div className="section-title">Recent bills</div>
+      <div className="card" style={{padding:0}}>
+        {[["Jun 2026","₹610","Paid"],["May 2026","₹655","Paid"],["Apr 2026","₹599","Paid"]].map((b,i)=>(
+          <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'13px 16px', borderBottom: i<2?'1px solid var(--border)':'none'}}>
+            <div>
+              <div style={{fontSize:12.5,fontWeight:600}}>{b[0]}</div>
+              <div style={{fontSize:10.5,color:'var(--text-dim)'}}>{b[2]}</div>
+            </div>
+            <div style={{fontSize:13,fontWeight:600}}>{b[1]}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function computeFit(selectedIds, budget, points){
+  const selectedItems = FIT_ITEMS.filter(i => selectedIds.includes(i.id));
+  let included = [];
+  let excluded = [];
+  let runningCost = 0;
+  let pointsLeft = points;
+
+  selectedItems.forEach(item => {
+    const maxOffsetByRate = Math.round(item.cost * 0.30);
+    const maxOffsetByPoints = Math.floor(pointsLeft / 10);
+    const offset = Math.min(maxOffsetByRate, maxOffsetByPoints);
+    const net = item.cost - offset;
+    if (runningCost + net <= budget){
+      included.push({...item, offset, net});
+      runningCost += net;
+      pointsLeft -= offset * 10;
+    } else {
+      excluded.push(item);
+    }
+  });
+
+  return { included, excluded, runningCost, pointsUsed: points - pointsLeft };
+}
+
+function AltFitScreen({points, onBack}){
+  const [selected, setSelected] = useState(["broadband","paybank"]);
+  const [budget, setBudget] = useState(600);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+
+  const toggle = (id) => {
+    setResult(null);
+    setSelected(s => s.includes(id) ? s.filter(x=>x!==id) : [...s, id]);
+  };
+
+  const findFit = () => {
+    setLoading(true);
+    setResult(null);
+    setTimeout(()=>{
+      setResult(computeFit(selected, budget, points));
+      setLoading(false);
+    }, 900);
+  };
+
+  return (
+    <div>
+      <div className="fit-header">
+        <div className="back-btn" onClick={onBack}><BackIcon size={17}/></div>
+        <div>
+          <div className="fit-title">Altura Fit</div>
+        </div>
+      </div>
+      <div className="fit-sub">Tell us what you're after and your budget — we'll show the smartest way to get it, using what we already know about your account.</div>
+
+      <div className="fit-context">
+        <div className="fit-context-chip"><span className="fcc-icon"><PhoneIcon size={10}/></span>Plan: <b>Postpaid ₹899</b></div>
+        <div className="fit-context-chip"><span className="fcc-icon"><SparkleIcon size={10}/></span>Points: <b>{points.toLocaleString()}</b></div>
+        <div className="fit-context-chip"><span className="fcc-icon"><UsersIcon size={10}/></span>Household: <b>3 linked</b></div>
+      </div>
+
+      <div className="section-title">What are you after?</div>
+      <div className="fit-select-grid">
+        {FIT_ITEMS.map(item=>{
+          const isSel = selected.includes(item.id);
+          return (
+            <div key={item.id} className={`fit-option ${isSel?'selected':''}`} onClick={()=>toggle(item.id)}>
+              <div className="fit-option-icon">{item.icon}</div>
+              <div className="fit-option-info">
+                <div className="fit-option-name">{item.name}</div>
+                <div className="fit-option-desc">{item.desc}</div>
+              </div>
+              <div className="fit-option-cost">₹{item.cost}/mo</div>
+              <div className="fit-checkbox">{isSel && <CheckIcon size={13}/>}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="section-title">Monthly budget for this</div>
+      <div className="fit-budget-grid">
+        {[300,600,1000,1500].map(b=>(
+          <div key={b} className={`fit-budget-chip ${budget===b?'selected':''}`} onClick={()=>{setBudget(b); setResult(null);}}>₹{b}</div>
+        ))}
+      </div>
+
+      <button className="fit-cta" onClick={findFit} disabled={selected.length===0 || loading}>
+        <SparkleIcon size={16}/> Find my fit
+      </button>
+
+      {loading && (
+        <div className="fit-thinking">
+          <div className="fit-thinking-icon"><SparkleIcon size={16}/></div>
+          <div className="fit-thinking-text">Reading your plan, points and household<span className="fit-dots">&nbsp;<span></span><span></span><span></span></span></div>
+        </div>
+      )}
+
+      {result && !loading && (
+        <div className="fit-result">
+          <div className="fit-result-tag"><SparkleIcon size={11}/> Altura Fit recommendation</div>
+          <div className="fit-result-why">
+            {result.included.length > 0 ? (
+              <>Based on your ₹{budget} budget and {points.toLocaleString()} PulsePoints, here's what actually fits — <b>{result.included.map(i=>i.name).join(" + ")}</b>{result.excluded.length>0 ? ", prioritised in that order because it's what your household is missing most right now." : "."}</>
+            ) : (
+              <>None of what you selected fits inside ₹{budget}/mo yet, even with your points applied. Try raising the budget or picking one thing to start with.</>
+            )}
+          </div>
+
+          {result.included.map(item=>(
+            <div className="fit-result-item" key={item.id}>
+              <div className="fit-result-item-icon">{item.icon}</div>
+              <div className="fit-result-item-name">{item.name}</div>
+              <div className="fit-result-item-cost">₹{item.net}/mo{item.offset>0 && <span style={{color:'var(--success)'}}> (−₹{item.offset} pts)</span>}</div>
+            </div>
+          ))}
+
+          {result.included.length > 0 && (
+            <div className="fit-result-totals">
+              <div className="fit-total-row"><span>PulsePoints applied</span><span>{result.pointsUsed.toLocaleString()} pts</span></div>
+              <div className="fit-total-row final"><span>Net monthly cost</span><span>₹{result.runningCost}/mo</span></div>
+            </div>
+          )}
+
+          {result.excluded.length > 0 && (
+            <div className="fit-exclude">
+              <div className="fit-exclude-icon"><InfoIcon size={13}/></div>
+              <div className="fit-exclude-text">
+                <b>Not included yet: {result.excluded.map(i=>i.name).join(", ")}.</b> Adding {result.excluded.length>1?'these':'this'} would push you past your ₹{budget} budget even after points — raise your budget or drop something else to fit {result.excluded.length>1?'them':'it'} in.
+              </div>
+            </div>
+          )}
+
+          {result.included.length > 0 && (
+            <button className="fit-apply-btn">Apply this to my account</button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProfileScreen(){
+  const rows1 = [
+    {icon:<UserIcon size={16}/>, label:"Account details"},
+    {icon:<UsersIcon size={16}/>, label:"Manage household"},
+    {icon:<CardIcon size={16}/>, label:"Payment methods"},
+  ];
+  const rows2 = [
+    {icon:<BellIcon size={16}/>, label:"Notifications"},
+    {icon:<ShieldIcon size={16}/>, label:"Privacy &amp; security"},
+    {icon:<LockIcon size={16}/>, label:"App lock"},
+    {icon:<InfoIcon size={16}/>, label:"Help &amp; support"},
+  ];
+  return (
+    <div>
+      <div className="profile-head">
+        <div className="profile-avatar">Y</div>
+        <div style={{fontSize:16,fontWeight:600, fontFamily:'Space Grotesk'}}>Your Account</div>
+        <div style={{fontSize:12,color:'var(--text-dim)'}}>+91 98•••• 4127 · Postpaid</div>
+      </div>
+
+      <div className="section-title">Household</div>
+      <div className="card">
+        {HOUSEHOLD.map((m,i)=>(
+          <div className="member-row" key={i} style={{marginBottom: i<HOUSEHOLD.length-1?12:0}}>
+            <div className="member-avatar">{m.label[0]}</div>
+            <div className="member-info">
+              <div className="member-name">{m.label}</div>
+              <div className="member-type">{m.type}</div>
+            </div>
+            <div className="member-tag">{m.tag}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="section-title">Account</div>
+      <div className="card" style={{padding:'4px 12px'}}>
+        {rows1.map((r,i)=>(
+          <div className="settings-row" key={i}>
+            <div className="settings-icon">{r.icon}</div>
+            <div className="settings-label">{r.label}</div>
+            <ChevronIcon size={16}/>
+          </div>
+        ))}
+      </div>
+
+      <div className="section-title">Preferences</div>
+      <div className="card" style={{padding:'4px 12px'}}>
+        {rows2.map((r,i)=>(
+          <div className="settings-row" key={i}>
+            <div className="settings-icon">{r.icon}</div>
+            <div className="settings-label">{r.label}</div>
+            <ChevronIcon size={16}/>
+          </div>
+        ))}
+        <div className="settings-row" style={{color:'var(--danger)'}}>
+          <div className="settings-icon" style={{color:'var(--danger)'}}><LogoutIcon size={16}/></div>
+          <div className="settings-label" style={{color:'var(--danger)'}}>Log out</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Recharge Modal ---------- */
+function RechargeModal({onClose, onConfirm}){
+  const [amount, setAmount] = useState(299);
+  const [custom, setCustom] = useState("");
+  const finalAmount = custom ? parseInt(custom)||0 : amount;
+  const earn = Math.round(finalAmount*0.7);
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-sheet" onClick={e=>e.stopPropagation()}>
+        <div className="sheet-handle"/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
+          <div style={{fontSize:16,fontWeight:600,fontFamily:'Space Grotesk'}}>Recharge</div>
+          <div className="icon-btn" onClick={onClose}><XIcon size={16}/></div>
+        </div>
+        <div style={{fontSize:12,color:'var(--text-dim)'}}>+91 98•••• 4127 · Postpaid ₹899 Plan</div>
+
+        <div className="amount-grid">
+          {RECHARGE_PRESETS.map(a=>(
+            <div
+              key={a}
+              className={`amount-chip ${!custom && amount===a ? 'selected':''}`}
+              onClick={()=>{setAmount(a); setCustom("");}}
+            >₹{a}</div>
+          ))}
+        </div>
+        <input
+          type="number"
+          placeholder="Enter custom amount"
+          value={custom}
+          onChange={e=>setCustom(e.target.value)}
+          style={{
+            width:'100%', padding:'12px 14px', borderRadius:12,
+            background:'var(--surface2)', border:'1.5px solid var(--border)',
+            color:'var(--text)', fontSize:14, outline:'none'
+          }}
+        />
+        <div className="earn-preview"><SparkleIcon size={14}/> Earn +{earn} PulsePoints on this recharge</div>
+        <button className="confirm-btn" onClick={()=>onConfirm(finalAmount, earn)} disabled={finalAmount<=0}>
+          Confirm ₹{finalAmount} recharge
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Celebration overlay ---------- */
+function Celebration({stage, onClose}){
+  return (
+    <div className="celebration">
+      <div className="celebration-burst"><SparkleIcon size={44}/></div>
+      <div className="celebration-title">Stage unlocked!</div>
+      <div className="celebration-sub">You've climbed to <b style={{color:'var(--gold)'}}>{stage.name}</b>.<br/>New rewards are now within reach.</div>
+      <button className="celebration-btn" onClick={onClose}>Keep exploring</button>
+    </div>
+  );
+}
+
+/* ---------- Root App ---------- */
+function AlturaApp(){
+  const [screen, setScreen] = useState('fit');
+  const [points, setPoints] = useState(2140);
+  const [billPaid, setBillPaid] = useState(false);
+  const [redeemed, setRedeemed] = useState([]);
+  const [toast, setToast] = useState(null);
+  const [showRecharge, setShowRecharge] = useState(false);
+  const [celebration, setCelebration] = useState(null);
+
+  const showToast = (message, icon) => {
+    setToast({message, icon});
+    setTimeout(()=>setToast(null), 2200);
+  };
+
+  const handleRecharge = (amount, earn) => {
+    const prevStage = currentStageIndex(points);
+    const newPoints = points + earn;
+    const newStage = currentStageIndex(newPoints);
+    setPoints(newPoints);
+    setShowRecharge(false);
+    if(newStage > prevStage){
+      setTimeout(()=>setCelebration(STAGES[newStage]), 350);
+    } else {
+      showToast(`Recharge successful · +${earn} pts earned`, <CheckIcon size={16}/>);
+    }
+  };
+
+  const handleRedeem = (item) => {
+    if(redeemed.includes(item.id)) return;
+    if(points < item.cost){
+      showToast("Not enough PulsePoints for this reward", <XIcon size={16}/>);
+      return;
+    }
+    setPoints(p=>p-item.cost);
+    setRedeemed(r=>[...r, item.id]);
+    showToast(`${item.name} redeemed!`, <GiftIcon size={16}/>);
+  };
+
+  const handlePayBill = () => {
+    setBillPaid(true);
+    showToast("Bill paid successfully", <CheckIcon size={16}/>);
+  };
+
+  const NAV = [
+    {id:'home', label:'Home', icon:HomeIcon},
+    {id:'rewards', label:'Rewards', icon:GiftIcon},
+    {id:'bills', label:'Bills', icon:ReceiptIcon},
+    {id:'profile', label:'Profile', icon:UserIcon},
+  ];
+
+  return (
+    <div className="phone">
+      <div className="notch"/>
+      <StatusBar/>
+      <div className="screen">
+        <BrandHeader onBell={()=>showToast("You're all caught up", <BellIcon size={16}/>)}/>
+        {screen==='home' && (
+          <HomeScreen
+            points={points}
+            billOwed={!billPaid}
+            openRecharge={()=>setShowRecharge(true)}
+            goRewards={()=>setScreen('rewards')}
+            goBills={()=>setScreen('bills')}
+            goProfile={()=>setScreen('profile')}
+            goFit={()=>setScreen('fit')}
+          />
+        )}
+        {screen==='rewards' && <RewardsScreen points={points} redeemed={redeemed} onRedeem={handleRedeem}/>}
+        {screen==='bills' && <BillsScreen billPaid={billPaid} onPay={handlePayBill}/>}
+        {screen==='profile' && <ProfileScreen/>}
+        {screen==='fit' && <AltFitScreen points={points} onBack={()=>setScreen('home')}/>}
+      </div>
+
+      <div className="bottom-nav">
+        {NAV.map(n=>{
+          const Ico = n.icon;
+          return (
+            <button key={n.id} className={`nav-item ${screen===n.id?'active':''}`} onClick={()=>setScreen(n.id)}>
+              <Ico size={20}/>
+              <span className="nav-label">{n.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {toast && <Toast message={toast.message} icon={toast.icon}/>}
+      {showRecharge && <RechargeModal onClose={()=>setShowRecharge(false)} onConfirm={handleRecharge}/>}
+      {celebration && <Celebration stage={celebration} onClose={()=>setCelebration(null)}/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<AlturaApp/>);
+</script>
+</body>
+</html>
